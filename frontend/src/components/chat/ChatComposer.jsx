@@ -131,6 +131,7 @@ export function ChatComposer({
           {/* Enabled text input */}
           <input
             type="text"
+            maxLength={500}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={handleKeyDown}

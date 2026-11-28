@@ -1,7 +1,7 @@
 import { request } from "./client";
 
 /**
- * Sends a question regarding a specific analysis run to /api/query.
+ * Sends a question regarding a specific analysis run to /api/ask.
  *
  * @param {Object} params
  * @param {string} params.runId
@@ -10,7 +10,7 @@ import { request } from "./client";
  * @returns {Promise<any>}
  */
 export async function askQuestion({ runId, sourceName, question }) {
-  return await request("/api/query", {
+  return await request("/api/ask", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -19,6 +19,7 @@ export async function askQuestion({ runId, sourceName, question }) {
       runId,
       sourceName,
       question,
+      allowAi: true,
     }),
   });
 }

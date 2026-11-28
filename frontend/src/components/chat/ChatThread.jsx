@@ -150,20 +150,17 @@ export function ChatThread({
                 <Activity className="w-4 h-4" />
               </div>
               <div className="flex-1 bg-white p-5 rounded-2xl rounded-tl-sm border border-neutral-200 shadow-xs max-w-2xl space-y-3">
-                <div className="border-b border-neutral-100 pb-2">
+                <div className="flex items-center gap-2 border-b border-neutral-100 pb-2">
                   <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Answer
                   </p>
+                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                    {msg.label || "AI-written"}
+                  </span>
                 </div>
-                {msg.answerText ? (
-                  <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">
-                    {msg.answerText}
-                  </p>
-                ) : (
-                  <pre className="text-xs font-mono bg-neutral-50 p-3 rounded-md border border-neutral-200 overflow-x-auto text-slate-700">
-                    {JSON.stringify(msg.rawResponse, null, 2)}
-                  </pre>
-                )}
+                <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">
+                  {msg.answerText}
+                </p>
               </div>
             </div>
           );

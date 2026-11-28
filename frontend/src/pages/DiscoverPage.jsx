@@ -178,25 +178,33 @@ export function DiscoverPage() {
       });
 
       const answerText =
-        (typeof response?.answer === "string" && response.answer.trim()) ||
-        (typeof response?.summary === "string" && response.summary.trim()) ||
-        (typeof response?.text === "string" && response.text.trim()) ||
-        "";
+        typeof response?.answer === "string" ? response.answer.trim() : "";
+
+      let resultMessage = null;
+      if (!answerText && response?.status === "NOT_ATTEMPTED") {
+        resultMessage = `AI answering isn't enabled on the server yet (${response.reason || "no reason provided"}).`;
+      } else if (!answerText && response?.status === "FALLBACK") {
+        resultMessage = `AI couldn't answer right now (${response.reason || "no reason provided"}). Try again later.`;
+      } else if (!answerText) {
+        resultMessage = "I couldn't get an answer for that question. Try again later.";
+      }
 
       setMessages((prev) =>
         prev.map((msg) =>
           msg.id === typingMsgId
             ? {
                 id: `answer-${Date.now()}`,
-                kind: "assistant-answer",
-                answerText,
-                rawResponse: response,
+                kind: answerText ? "assistant-answer" : "assistant-info",
+                ...(answerText
+                  ? { answerText, label: response?.label }
+                  : { message: resultMessage }),
               }
             : msg
         )
       );
     } catch (err) {
-      const isNotConnected =
+      const isExpiredRun = err?.code === "RUN_NOT_FOUND";
+      const isUnavailable =
         err?.status === 404 ||
         err?.status === 405 ||
         err?.code === "HTTP_404" ||
@@ -204,9 +212,11 @@ export function DiscoverPage() {
         err?.name === "TypeError" ||
         !err?.code;
 
-      const errorMessage = isNotConnected
-        ? "The question service isn't connected yet. Your question stays here and will work as soon as the backend wires it up."
-        : `${err?.code ? `${err.code}: ` : ""}${err?.message || "An error occurred."}`;
+      const errorMessage = isExpiredRun
+        ? "This workbook run has expired. Please upload the workbook again."
+        : isUnavailable
+          ? "The question service is unavailable right now. Try again later."
+          : `${err?.code ? `${err.code}: ` : ""}${err?.message || "An error occurred."}`;
 
       setMessages((prev) =>
         prev.map((msg) =>
